@@ -712,40 +712,62 @@ header{padding-top:calc(10px + env(safe-area-inset-top))}
 header,main{padding-left:calc(14px + env(safe-area-inset-left));padding-right:calc(14px + env(safe-area-inset-right))}
 main{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 @media (pointer:coarse){button,select,input{font-size:16px;min-height:44px}input[type=checkbox],input[type=radio]{min-height:0;width:20px;height:20px}#map{height:55vh}.card{padding:10px}h1{flex-basis:100%}.leaflet-bar a{width:40px;height:40px;line-height:40px}.leaflet-control-layers label{padding:6px 0}}
+
+:root{--bg:#edf1f0;--card:#fff;--ink:#14262b;--mut:#5c6f73;--line:#d9e1df;--acc:#0f5c63;--on:#fff;--gold:#a8823a;--map:#e6ebe8}
+:root.dark{--bg:#0e191e;--card:#16262c;--ink:#e6eeec;--mut:#93a8ab;--line:#2a3f46;--acc:#5bb8ae;--on:#08191b;--gold:#d3ae63;--map:#1a2a30;color-scheme:dark}
+html,body{height:100%;overflow:hidden}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+header{flex-wrap:nowrap;padding-bottom:8px}
+h1,h2,.stat b,.hud b{font-family:ui-serif,"New York",Georgia,serif;font-weight:600}
+h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+button,select,input{background:var(--card);color:var(--ink);border-radius:12px;min-height:42px}
+button{font-weight:600}button.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;border-radius:9px;min-height:36px;padding:4px 12px}.seg button.on{background:var(--acc);color:var(--on)}
+main{flex:1;min-height:0;max-width:none;margin:0;padding:0;gap:0;display:flex;flex-direction:column;overflow:auto}
+#mapwrap{position:relative;flex:none;height:45%}
+#map,.track #map{height:100%!important;border-radius:0}
+#map.leaflet-container{background-color:var(--map);background-image:none}
+.track #mapwrap{height:100%}.track #panel{display:none}
+#panel{padding:12px;display:grid;gap:12px;align-content:start;min-width:0}
+.card{border-radius:16px}
+.hud{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:1000;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:8px;box-shadow:0 8px 28px #0003}
+.analysis .hud{display:none}
+.hud .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.hud b{display:block;font-size:20px}.hud small{color:var(--mut)}
+.hud .btns{display:flex;gap:8px}.hud .btns button{flex:1}
+#side{position:fixed;top:0;bottom:0;left:0;width:min(330px,86vw);z-index:3000;background:var(--card);overflow:auto;transform:translateX(-105%);transition:transform .2s;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:8px}
+#side.open{transform:none;box-shadow:0 0 0 100vmax #0007}
+#side h2{margin:10px 0 0;color:var(--gold)}#side label{display:grid;gap:4px}#side label.chk{display:flex;gap:8px;align-items:center}
+#side button,#side select,#side input:not([type=checkbox]){width:100%;flex:none}
+#alarm{position:fixed;inset:0;z-index:4000;background:#a3201c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;overflow:auto}
+#alarm b{font:600 34px ui-serif,Georgia,serif}#alarm button{background:#fff;color:#7d1512;min-width:220px}
+.dark .leaflet-tile-pane,.dark .leaflet-area-pane,.dark .leaflet-road-pane{filter:brightness(.68) saturate(.8)}
+.dark .lbl{color:#e6eeec;text-shadow:0 0 3px #000,0 0 3px #000}
+.dark .leaflet-popup-content-wrapper,.dark .leaflet-popup-tip,.dark .leaflet-bar a,.dark .leaflet-control-attribution,.dark .leaflet-tooltip{background:var(--card);color:var(--ink)}
+.dark .kmicon{background:var(--card)}.dark tr.click:hover{background:#21383f}
+@media (orientation:landscape) and (min-width:560px){
+ header{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}
+ .analysis main{flex-direction:row;overflow:hidden}
+ .analysis #mapwrap{width:48%;height:100%}.analysis #panel{flex:1;overflow:auto;padding-right:calc(12px + env(safe-area-inset-right))}
+ .hud{right:auto;width:min(300px,45%);left:calc(10px + env(safe-area-inset-left));max-height:calc(100% - 20px);overflow:auto;gap:6px;padding:10px}
+}
 </style>
 </head>
 <body>
-<header>
-  <h1>Penampil Jalur GPX/KML</h1>
-  <input type="file" id="file" accept=".gpx,.kml,.kmz,.xml,.petaoffline" multiple hidden>
-  <button class="pri" id="open">Buka file</button>
-  <button id="demo">Coba contoh</button>
-  <button id="openpack">Buka paket peta</button>
-  <button id="gps">Lokasi saya</button>
-</header>
+<div id="app" class="track">
+<header><button id="menu" aria-label="Buka menu">☰</button><h1 id="title">Jalurku</h1>
+<div class="seg"><button id="mTrack" class="on">Track</button><button id="mAn">Analisis Jalur</button></div></header>
 <main>
-  <div class="card" id="hint" hidden></div>
-  <div id="drop">Seret file <b>.gpx</b>, <b>.kml</b> atau <b>.kmz</b> ke sini, atau tekan <b>Buka file</b>. File diproses di perangkat ini dan tidak diunggah.</div>
-  <section class="card"><div id="map"></div><div id="note"></div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">
-      <label>Radius sekitar jalur <select id="buf"><option value="1000">1 km</option><option value="2000" selected>2 km</option><option value="5000">5 km</option></select></label>
-      <button class="pri" id="dl">Unduh peta offline</button>
-      <button id="save" hidden>Simpan paket ke file</button>
-      <label><input type="checkbox" id="demsrc"> Pakai elevasi dari peta</label>
-    </div>
-    <div id="status" role="status" style="margin-top:6px;font-size:13px"></div>
-  </section>
+<div id="mapwrap"><div id="map"></div>
+ <div class="hud">
+  <div id="navmsg" role="status">Buka file jalur, lalu mulai navigasi.</div>
+  <div class="row"><div><b id="hOff">–</b><small>dari jalur</small></div><div><b id="hLeft">–</b><small>sisa jarak</small></div><div><b id="hAcc">–</b><small>akurasi GPS</small></div></div>
+  <div class="btns"><button class="pri" id="gps">Mulai navigasi</button><button id="follow">Pusatkan</button></div>
+ </div></div>
+<div id="panel"><div class="card" id="hint" hidden></div><div id="drop">Buka menu ☰ lalu pilih <b>Buka file</b> (.gpx, .kml, .kmz).</div><div id="note"></div>
   <div id="data" hidden style="display:grid;gap:14px;min-width:0">
     <section class="card">
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-        <select id="track" aria-label="Pilih jalur"></select>
-        <select id="smooth" aria-label="Penghalusan elevasi">
-          <option value="0,0">Elevasi mentah</option>
-          <option value="30,3" selected>Penghalusan normal</option>
-          <option value="80,8">Penghalusan kuat</option>
-        </select>
-        <button id="csv">Unduh tabel per km (CSV)</button>
-      </div>
       <div class="stats" id="stats"></div>
     </section>
     <section class="card" id="elecard">
@@ -758,7 +780,27 @@ main{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
     <section class="card" id="polycard"><h2>Area (poligon)</h2><div class="scroll"><table id="polys"></table></div></section>
     <section class="card"><h2>Semua data di dalam file</h2><div id="meta"></div></section>
   </div>
-</main>
+</div></main></div>
+<aside id="side" aria-label="Menu">
+<button id="close">Tutup menu</button>
+<h2>File</h2><input type="file" id="file" accept=".gpx,.kml,.kmz,.xml,.petaoffline" multiple hidden>
+<button class="pri" id="open">Buka file</button><button id="demo">Coba contoh</button>
+<select id="track" aria-label="Pilih jalur" hidden></select>
+<h2>Tampilan</h2><label class="chk"><input type="checkbox" id="dark"> Mode gelap</label>
+<label>Jenis peta<select id="base"><option>Default</option><option>Topografi</option><option>Satelit</option></select></label>
+<h2>Alarm keluar jalur</h2>
+<label>Batas jarak dari jalur<select id="thr"><option value="20">20 m</option><option value="30" selected>30 m</option><option value="50">50 m</option><option value="100">100 m</option></select></label>
+<label>Alarm setelah di luar jalur<select id="delay"><option value="30">30 detik</option><option value="60">1 menit</option><option value="120">2 menit</option><option value="180" selected>3 menit (maksimum)</option></select></label>
+<label>URL webhook Pushcut (Time Sensitive, opsional)<input type="url" id="hook" placeholder="https://api.pushcut.io/…"></label>
+<button id="test">Uji alarm dan notifikasi</button>
+<h2>Peta offline</h2><button id="openpack">Buka paket peta</button>
+<label>Radius sekitar jalur<select id="buf"><option value="1000">1 km</option><option value="2000" selected>2 km</option><option value="5000">5 km</option></select></label>
+<button id="dl">Unduh peta offline</button><button id="save" hidden>Simpan paket ke file</button><div id="status" role="status"></div>
+<h2>Analisis</h2><label class="chk"><input type="checkbox" id="demsrc"> Pakai elevasi dari peta</label>
+<select id="smooth" aria-label="Penghalusan elevasi"><option value="0,0">Elevasi mentah</option><option value="30,3" selected>Penghalusan normal</option><option value="80,8">Penghalusan kuat</option></select>
+<button id="csv" hidden>Unduh tabel per km (CSV)</button>
+</aside>
+<div id="alarm" role="alertdialog" hidden><b>Anda keluar jalur</b><div id="almsg"></div><button id="ack">Saya mengerti</button></div>
 <script>/* Leaflet 1.9.4 (c) Vladimir Agafonkin, CloudMade - BSD-2-Clause */
 /* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
@@ -958,8 +1000,8 @@ const satImg=new Sat({...opt,attribution:'<a href="https://s2maps.eu">Sentinel-2
 const bases={'Default':L.layerGroup([vec],{attribution:'© OpenStreetMap contributors'}),'Topografi':L.layerGroup([topoImg,lite]),'Satelit':L.layerGroup([satImg])};
 let base='Default';
 bases[base].addTo(map);labels.addTo(map);
-L.control.layers(bases,null,{collapsed:false}).addTo(map);
-map.on('baselayerchange',e=>{base=e.name;note()});
+$('base').onchange=e=>{map.removeLayer(bases[base]);base=e.target.value;bases[base].addTo(map);note()};
+map.zoomControl.setPosition('topright');new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
 map.on('zoomend',()=>{map.getPane('label').style.display=map.getZoom()>=12?'':'none'});
 function note(){
   const t=!pack?'Belum ada paket peta. Buka file jalur lalu tekan "Unduh peta offline", atau buka paket yang sudah disimpan.'
@@ -1206,7 +1248,7 @@ function chart(cv,pts,x0,x1,y0,y1,axes,mark){
   const W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(!W)return;
   cv.width=W*r;cv.height=H*r;const g=cv.getContext('2d');g.scale(r,r);
   const L0=axes?48:0,B=axes?20:0,X=d=>L0+(d-x0)/(x1-x0)*(W-L0-4),Y=z=>H-B-(z-y0)/(y1-y0)*(H-B-8);
-  g.font='11px system-ui';g.fillStyle='#66706a';g.strokeStyle='#dfe3dd';g.lineWidth=1;
+  g.font='11px system-ui';const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n);g.fillStyle=css('--mut');g.strokeStyle=css('--line');g.lineWidth=1;
   const line=(a,b,c,d)=>{g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()};
   if(axes){
     const nice=s=>{const p=10**Math.floor(Math.log10(s));return[1,2,5,10].find(k=>k*p>=s)*p};
@@ -1214,7 +1256,7 @@ function chart(cv,pts,x0,x1,y0,y1,axes,mark){
     const sx=Math.max(1,nice((x1-x0)/1000/Math.max(3,W/60)))*1000;for(let d=0;d<=x1;d+=sx){line(X(d),8,X(d),H-B);g.fillText(d/1000+' km',Math.min(X(d)-8,W-34),H-5)}
   }
   g.beginPath();g.moveTo(X(pts[0].d),H-B);for(const p of pts)g.lineTo(X(p.d),Y(p.z));g.lineTo(X(pts.at(-1).d),H-B);g.fillStyle='rgba(31,122,77,.18)';g.fill();
-  g.beginPath();pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](X(p.d),Y(p.z)));g.strokeStyle='#1f7a4d';g.lineWidth=1.8;g.stroke();
+  g.beginPath();pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](X(p.d),Y(p.z)));g.strokeStyle=css('--acc');g.lineWidth=1.8;g.stroke();
   if(mark){g.strokeStyle='#e4572e';line(X(mark.d),8,X(mark.d),H-B);g.fillStyle='#e4572e';g.beginPath();g.arc(X(mark.d),Y(mark.z),4,0,7);g.fill()}
   return{toD:px=>Math.max(x0,Math.min(x1,x0+(px-L0)/(W-L0-4)*(x1-x0)))};
 }
@@ -1261,20 +1303,88 @@ const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').
 if(isIOS&&!standalone){$('hint').hidden=false;$('hint').innerHTML='<b>Pasang dulu di iPhone:</b> buka di Safari, ketuk tombol Bagikan, lalu <b>Tambahkan ke Layar Utama</b>. Unduh peta dari aplikasi yang sudah terpasang.'}
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-/* --- posisi GPS (bekerja tanpa internet) --- */
-let watch=null,me=null,ring=null,first=true;
+/* --- navigasi GPS --- */
+// Kalman kecepatan-konstan (meter lokal) + penolakan lompatan
+function gpsFilter(){let o,x,y,t,rej=0;return f=>{
+  if(!o){o=f;x={p:0,v:0,a:f.acc**2,b:0,c:4};y={...x};t=f.t;rej=0;return{lat:f.lat,lon:f.lon}}
+  const k=Math.cos(rad(o.lat))*R,mx=rad(f.lon-o.lon)*k,my=rad(f.lat-o.lat)*R,dt=Math.max(.2,(f.t-t)/1000);
+  if(dt>30){o=null;return{lat:f.lat,lon:f.lon}}
+  const jump=Math.hypot(mx-x.p-x.v*dt,my-y.p-y.v*dt);
+  if(jump>Math.max(30,2*f.acc)&&jump/dt>8&&++rej<4)return null;
+  if(rej>=4){o=null;rej=0;return{lat:f.lat,lon:f.lon}}
+  rej=0;t=f.t;
+  const still=f.speed!=null&&f.speed<.3,q=still?.02:.6,r=Math.max(4,f.acc)**2*(still?4:1);
+  const axis=(s,z,vg)=>{if(still)s.v*=.3;s.p+=s.v*dt;s.a+=2*dt*s.b+dt*dt*s.c+q*dt**3/3;s.b+=dt*s.c+q*dt*dt/2;s.c+=q*dt;
+    const S=s.a+r,K=s.a/S,J=s.b/S,e=z-s.p;s.p+=K*e;s.v+=J*e;s.c-=J*s.b;s.a*=1-K;s.b*=1-K;
+    if(vg!=null){const G=s.c/(s.c+1),H=s.b/(s.c+1),d=vg-s.v;s.p+=H*d;s.v+=G*d;s.a-=H*s.b;s.b*=1-G;s.c*=1-G}};
+  const h=f.speed>.5&&f.heading!=null&&!isNaN(f.heading)?rad(f.heading):null;
+  axis(x,mx,h==null?null:f.speed*Math.sin(h));axis(y,my,h==null?null:f.speed*Math.cos(h));
+  return{lat:o.lat+deg(y.p/R),lon:o.lon+deg(x.p/k)}}}
+// titik terdekat di jalur; mengutamakan lanjutan posisi sebelumnya (jalur memutar)
+function nearest(p,pts,last){const k=Math.cos(rad(p.lat));let best;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(a.seg!==b.seg)continue;
+  const ax=rad(a.lon-p.lon)*k*R,ay=rad(a.lat-p.lat)*R,dx=rad(b.lon-a.lon)*k*R,dy=rad(b.lat-a.lat)*R,l=dx*dx+dy*dy,u=l?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)):0,
+  off=Math.hypot(ax+u*dx,ay+u*dy),d=a.d+(b.d-a.d)*u,score=off+(last!=null&&Math.abs(d-last)>300?15:0);
+  if(!best||score<best.score)best={off,d,score,lat:a.lat+(b.lat-a.lat)*u,lon:a.lon+(b.lon-a.lon)*u}}return best}
+let watch=null,me,ring,back,filt,follow=true,offSince=null,mute=0,prog=null,lock,audio,beeper,shown,anim,navLine;
+const say=t=>{$('navmsg').textContent=t};
+async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch{}}
+function unlock(){audio||=new(window.AudioContext||window.webkitAudioContext)();audio.resume();if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}
+function beep(){navigator.vibrate?.([400,150,400]);if(!audio)return;for(let i=0;i<3;i++){const o=audio.createOscillator();o.type='square';o.frequency.value=880;o.connect(audio.destination);o.start(audio.currentTime+i*.3);o.stop(audio.currentTime+i*.3+.18)}}
+function alarm(text){
+  $('almsg').textContent=text;if(!$('alarm').hidden)return;$('alarm').hidden=false;
+  try{navigator.audioSession.type='playback'}catch{}
+  beep();beeper=setInterval(beep,3000);
+  try{const u=new SpeechSynthesisUtterance('Anda keluar jalur');u.lang='id-ID';speechSynthesis.speak(u)}catch{}
+  if('Notification'in window&&Notification.permission==='granted')navigator.serviceWorker?.ready.then(r=>r.showNotification('Anda keluar jalur',{body:text,tag:'offroute',icon:'icon-180.png'})).catch(()=>{});
+  const h=$('hook').value.trim();if(h.startsWith('https://'))fetch(h,{method:'POST',mode:'no-cors'}).catch(()=>say('Notifikasi Pushcut gagal (tidak ada internet).'));
+}
+function stopAlarm(){$('alarm').hidden=true;clearInterval(beeper);try{navigator.audioSession.type='auto'}catch{}}
+$('ack').onclick=()=>{mute=Date.now()+180000;stopAlarm()};
+$('test').onclick=()=>{unlock();side(false);alarm('Ini hanya uji alarm.')};
+function move(to){cancelAnimationFrame(anim);const from=me.getLatLng(),t0=performance.now();
+  const step=t=>{const u=Math.min(1,(t-t0)/900),ll=[from.lat+(to.lat-from.lat)*u,from.lng+(to.lon-from.lng)*u];me.setLatLng(ll);ring.setLatLng(ll);if(u<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+function onFix(g){
+  const c=g.coords,raw={lat:c.latitude,lon:c.longitude,acc:c.accuracy,speed:c.speed,heading:c.heading,t:g.timestamp};
+  $('hAcc').textContent='±'+num(c.accuracy)+' m';
+  if(c.accuracy>60&&me){offSince=null;return say('Sinyal GPS lemah, posisi ditahan.')}
+  const p=filt(raw);if(!p)return;
+  if(!me){ring=L.circle(p,{radius:c.accuracy,weight:1,color:'#1673e6',interactive:false}).addTo(map);me=L.circleMarker(p,{radius:9,color:'#fff',weight:3,fillColor:'#1673e6',fillOpacity:1}).addTo(map);map.setView(p,16)}
+  else{move(p);if(follow)map.panTo(p)}
+  ring.setRadius(c.accuracy);back.setLatLngs([]);
+  if(!cur)return say('Lokasi aktif. Buka file jalur agar alarm bekerja.');
+  if(navLine!==cur){navLine=cur;prog=offSince=null}
+  const n=nearest(p,cur.pts,prog);if(!n||c.accuracy>60)return;
+  $('hOff').textContent=num(n.off)+' m';
+  const limit=+$('thr').value+Math.min(20,c.accuracy/2),now=Date.now();
+  if(n.off<=limit){prog=n.d;$('hLeft').textContent=km(cur.total-n.d);if(n.off<limit*.8||offSince==null){offSince=null;mute=0;stopAlarm();say('Di jalur.')}return}
+  offSince??=now;back.setLatLngs([p,n]);
+  const sec=(now-offSince)/1000,wait=+$('delay').value,dir=`${num(n.off)} m ke arah ${compass(bearing(p,n))}`;
+  say(`Di luar jalur ${dur(sec)}. Jalur ada ${dir}.`);
+  // lebih cepat bila sudah sangat jauh
+  if(now>mute&&(sec>=wait||(n.off>Math.max(150,limit*3)&&sec>=15)))alarm('Kembali ke jalur: '+dir+'.');
+}
+function stopNav(){navigator.geolocation.clearWatch(watch);watch=null;cancelAnimationFrame(anim);me?.remove();ring?.remove();back?.remove();me=ring=null;offSince=null;stopAlarm();lock?.release();$('gps').textContent='Mulai navigasi';say('Navigasi berhenti.')}
 $('gps').onclick=()=>{
-  if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null;me?.remove();ring?.remove();me=ring=null;$('gps').textContent='Lokasi saya';return}
-  if(!navigator.geolocation)return alert('Perangkat ini tidak menyediakan lokasi.');
-  first=true;$('gps').textContent='Matikan lokasi';
-  watch=navigator.geolocation.watchPosition(g=>{
-    const p={lat:g.coords.latitude,lon:g.coords.longitude},ll=[p.lat,p.lon];
-    if(!me){ring=L.circle(ll,{radius:g.coords.accuracy,weight:1,color:'#1673e6',interactive:false}).addTo(map);me=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1673e6',fillOpacity:1}).addTo(map)}
-    me.setLatLng(ll);ring.setLatLng(ll).setRadius(g.coords.accuracy);
-    me.bindPopup(`${coord(p)}<br>Akurasi ±${num(g.coords.accuracy)} m${cur?`<br>Jarak ke jalur ${num(toLine(p,cur.pts))} m`:''}`);
-    if(first){first=false;map.setView(ll,Math.max(map.getZoom(),15));me.openPopup()}
-  },e=>{if(e.code===1){$('gps').click();alert('Izin lokasi ditolak. Aktifkan di Pengaturan.')}},{enableHighAccuracy:true,maximumAge:5000});
+  if(watch!=null)return stopNav();
+  if(!navigator.geolocation)return say('Perangkat ini tidak menyediakan lokasi.');
+  unlock();wake();filt=gpsFilter();follow=true;prog=null;mute=0;back=L.polyline([],{color:'#c0232c',weight:3,dashArray:'6 6'}).addTo(map);
+  $('gps').textContent='Hentikan';say('Mencari GPS… biarkan layar menyala.');
+  watch=navigator.geolocation.watchPosition(onFix,e=>{if(e.code===1){stopNav();say('Izin lokasi ditolak. Aktifkan di Pengaturan.')}else say('Menunggu sinyal GPS…')},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
 };
+$('follow').onclick=()=>{follow=true;if(me)map.setView(me.getLatLng(),Math.max(16,map.getZoom()));else if(cur)map.fitBounds(cur.pts.map(p=>[p.lat,p.lon]))};
+map.on('dragstart',()=>follow=false);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&watch!=null)wake()});
+/* --- mode, menu, tema --- */
+const side=o=>$('side').classList.toggle('open',o);
+$('menu').onclick=()=>side(true);$('close').onclick=()=>side(false);
+['open','demo','openpack','test'].forEach(i=>$(i).addEventListener('click',()=>side(false)));
+function mode(an){$('app').className=an?'analysis':'track';$('mAn').classList.toggle('on',an);$('mTrack').classList.toggle('on',!an);setTimeout(()=>{map.invalidateSize();drawMain();drawKms()},60)}
+$('mTrack').onclick=()=>mode(false);$('mAn').onclick=()=>mode(true);
+function theme(d){document.documentElement.classList.toggle('dark',d);$('dark').checked=d;document.querySelector('meta[name=theme-color]').content=d?'#16262c':'#ffffff';drawMain();drawKms()}
+$('dark').onchange=e=>{store.set('theme',e.target.checked?'dark':'light');theme(e.target.checked)};
+theme(store.get('theme')?store.get('theme')==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
+$('hook').value=store.get('hook');$('hook').onchange=e=>store.set('hook',e.target.value.trim());
+for(const i of['thr','delay']){$(i).value=store.get(i)||$(i).value;$(i).onchange=e=>store.set(i,e.target.value)}
 </script>
 </body>
 </html>
