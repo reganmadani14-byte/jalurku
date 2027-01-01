@@ -775,6 +775,7 @@ nav button{border:0;background:none;font-size:12px!important;padding:4px}nav but
 .glass :is(button.pri,nav button.on){background:color-mix(in srgb,var(--acc) 85%,transparent);color:var(--on)}
 .glass nav button:not(.on){border-color:transparent;box-shadow:none;background:none}
 @media (orientation:landscape) and (max-height:500px){nav{padding-top:2px}nav button{min-height:32px}}
+#showNav{display:none;position:absolute;z-index:1000;bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap}.hideNav .hud{display:none}.track.hideNav #showNav{display:block}
 </style>
 </head>
 <body>
@@ -783,12 +784,14 @@ nav button{border:0;background:none;font-size:12px!important;padding:4px}nav but
 <div class="seg"><button id="mTrack" class="on">Track</button><button id="mAn">Analisis Jalur</button></div></header>
 <main>
 <div id="mapwrap"><div id="map"></div>
+ <button id="showNav" class="pri">Tampilkan navigasi</button>
  <div class="hud">
   <div id="navmsg" role="status">Buka file jalur, lalu mulai navigasi.</div>
   <div class="row"><div><b id="hOff">–</b><small>dari jalur</small></div><div><b id="hLeft">–</b><small>sisa jarak</small></div><div><b id="hAcc">–</b><small>akurasi GPS</small></div></div>
   <div class="row"><div><b id="hEle">–</b><small id="eleSrc">elevasi</small></div><div><b id="hGrade">–</b><small>kemiringan jalur</small></div><div><b id="hRec">–</b><small id="hTime">terekam</small></div></div>
   <div id="rec" hidden><div class="a"><button id="xGpx">Ekspor GPX</button><button id="xKml">Ekspor KML</button><button id="xSave">Simpan</button><button id="xDel">Hapus</button></div></div>
   <div class="btns"><button class="pri" id="gps">Mulai navigasi</button><button id="follow">Pusatkan</button></div>
+  <div class="btns"><button id="regps">Refresh GPS</button><button id="hideNav">Sembunyikan</button></div>
  </div></div>
 <div id="panel"><div class="card" id="hint" hidden></div><div id="drop">Buka menu ☰ lalu pilih <b>Buka file</b> (.gpx, .kml, .kmz).</div><div id="note"></div>
   <div id="data" hidden style="display:grid;gap:14px;min-width:0">
@@ -1397,14 +1400,30 @@ function onFix(g){
 function stopNav(){navigator.geolocation.clearWatch(watch);watch=null;cancelAnimationFrame(anim);me?.remove();ring?.remove();back?.remove();me=ring=null;offSince=null;stopAlarm();lock?.release();saveRec();$('gps').textContent='Mulai navigasi';say('Navigasi berhenti.')}
 $('gps').onclick=()=>{
   if(watch!=null)return stopNav();
+  if(!isSecureContext)return say('GPS hanya bekerja jika aplikasi dibuka lewat https.');
   if(!navigator.geolocation)return say('Perangkat ini tidak menyediakan lokasi.');
   unlock();wake();filt=gpsFilter();follow=true;prog=null;mute=0;back=L.polyline([],{color:'#c0232c',weight:3,dashArray:'6 6'}).addTo(map);
   $('gps').textContent='Hentikan';say('Mencari GPS… biarkan layar menyala.');
-  newSeg=true;watch=navigator.geolocation.watchPosition(onFix,e=>{if(e.code===1){stopNav();say('Izin lokasi ditolak. Aktifkan di Pengaturan.')}else say('Menunggu sinyal GPS…')},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
+  newSeg=true;startWatch();
 };
+function startWatch(){
+  if(watch!=null)navigator.geolocation.clearWatch(watch);
+  watch=navigator.geolocation.watchPosition(onFix,gpsError,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+}
+function gpsError(e){
+  if(e.code===1){stopNav();say('Izin lokasi ditolak. Buka Pengaturan iPhone, Privasi & Keamanan, Layanan Lokasi, Safari Websites: pilih "Saat Menggunakan" dan aktifkan Lokasi Akurat.')}
+  else say(e.code===3?'GPS belum terbaca. Pindah ke area terbuka lalu tekan Refresh GPS.':'Lokasi tidak tersedia. Pastikan Layanan Lokasi aktif.')
+}
+$('regps').onclick=()=>{
+  if(!isSecureContext)return say('GPS hanya bekerja jika aplikasi dibuka lewat https.');
+  if(watch==null)return $('gps').click();
+  filt=gpsFilter();follow=true;say('Menyegarkan GPS…');startWatch();
+};
+$('hideNav').onclick=()=>$('app').classList.add('hideNav');
+$('showNav').onclick=()=>$('app').classList.remove('hideNav');
 $('follow').onclick=()=>{follow=true;if(me)map.setView(me.getLatLng(),Math.max(16,map.getZoom()));else if(cur)map.fitBounds(cur.pts.map(p=>[p.lat,p.lon]))};
 map.on('dragstart',()=>follow=false);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&watch!=null)wake()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&watch!=null){wake();startWatch()}});
 /* --- mode, menu, tema --- */
 const side=o=>$('side').classList.toggle('open',o);
 $('menu').onclick=()=>side(true);$('close').onclick=()=>side(false);
@@ -1420,7 +1439,7 @@ for(const i of['thr','delay']){$(i).value=store.get(i)||$(i).value;$(i).onchange
 
 /* --- tab & pengaturan --- */
 {const box=$('pSet');let el=$('cut');while(el){const n=el.nextElementSibling;if(el.id!=='csv')box.append(el);el=n}}
-function tab(t){$('app').className=t;side(false);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='lib')showLib();setTimeout(()=>{map.invalidateSize();drawMain();drawKms()},60)}
+function tab(t){$('app').classList.remove('track','analysis','lib','set');$('app').classList.add(t);side(false);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='lib')showLib();setTimeout(()=>{map.invalidateSize();drawMain();drawKms()},60)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $('goLib').onclick=()=>tab('lib');$('goSet').onclick=()=>tab('set');
 for(const i of['demo','openpack','test'])$(i).addEventListener('click',()=>tab('track'));
