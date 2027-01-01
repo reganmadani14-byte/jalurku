@@ -752,6 +752,29 @@ main{flex:1;min-height:0;max-width:none;margin:0;padding:0;gap:0;display:flex;fl
  .analysis #mapwrap{width:48%;height:100%}.analysis #panel{flex:1;overflow:auto;padding-right:calc(12px + env(safe-area-inset-right))}
  .hud{right:auto;width:min(300px,45%);left:calc(10px + env(safe-area-inset-left));max-height:calc(100% - 20px);overflow:auto;gap:6px;padding:10px}
 }
+
+@font-face{font-family:Montserrat;src:url(montserrat.woff2) format('woff2');font-weight:100 900;font-display:swap}
+body,body *{font-family:Montserrat,Arial,sans-serif!important}
+header .seg{display:none}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);z-index:1100}
+nav button{border:0;background:none;font-size:12px!important;padding:4px}nav button.on{background:var(--acc);color:var(--on)}
+.hud{bottom:10px;max-height:calc(100% - 20px);overflow:auto}.hud .row b{font-size:17px}
+.page{display:none;padding:12px;gap:10px;align-content:start}.lib #pLib,.set #pSet{display:grid}
+.lib #mapwrap,.lib #panel,.set #mapwrap,.set #panel{display:none}
+.page h2{margin:8px 0 0;color:var(--gold)}.page label{display:grid;gap:4px}.page label.chk{display:flex;gap:8px;align-items:center}
+.page button,.page select,.page input:not([type=checkbox]){width:100%}
+.item{padding:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;display:grid;gap:8px}
+.item .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px;color:var(--mut)}.item .g b{display:block;color:var(--ink);font-size:14px}
+.item .a,#rec .a{display:flex;gap:6px}.item .a button,#rec .a button{flex:1;padding:4px}
+/* liquid glass */
+.glass body,.glass #app{background:radial-gradient(at 15% 10%,#9fe0d8,transparent 55%),radial-gradient(at 90% 30%,#c9c2ff,transparent 55%),radial-gradient(at 40% 95%,#ffd9a8,transparent 55%),var(--bg)}
+.glass.dark body,.glass.dark #app{background:radial-gradient(at 15% 10%,#12524f,transparent 55%),radial-gradient(at 90% 30%,#33295e,transparent 55%),radial-gradient(at 40% 95%,#4d3418,transparent 55%),var(--bg)}
+.glass main{background:none}
+.glass :is(header,nav,.hud,.card,.item,#side,button,select,input:not([type=checkbox])){background:rgba(255,255,255,.52);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);border:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 20px rgba(10,40,50,.12)}
+.glass.dark :is(header,nav,.hud,.card,.item,#side,button,select,input:not([type=checkbox])){background:rgba(20,36,44,.55);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 20px #0005}
+.glass :is(button.pri,nav button.on){background:color-mix(in srgb,var(--acc) 85%,transparent);color:var(--on)}
+.glass nav button:not(.on){border-color:transparent;box-shadow:none;background:none}
+@media (orientation:landscape) and (max-height:500px){nav{padding-top:2px}nav button{min-height:32px}}
 </style>
 </head>
 <body>
@@ -763,6 +786,8 @@ main{flex:1;min-height:0;max-width:none;margin:0;padding:0;gap:0;display:flex;fl
  <div class="hud">
   <div id="navmsg" role="status">Buka file jalur, lalu mulai navigasi.</div>
   <div class="row"><div><b id="hOff">–</b><small>dari jalur</small></div><div><b id="hLeft">–</b><small>sisa jarak</small></div><div><b id="hAcc">–</b><small>akurasi GPS</small></div></div>
+  <div class="row"><div><b id="hEle">–</b><small id="eleSrc">elevasi</small></div><div><b id="hGrade">–</b><small>kemiringan jalur</small></div><div><b id="hRec">–</b><small id="hTime">terekam</small></div></div>
+  <div id="rec" hidden><div class="a"><button id="xGpx">Ekspor GPX</button><button id="xKml">Ekspor KML</button><button id="xSave">Simpan</button><button id="xDel">Hapus</button></div></div>
   <div class="btns"><button class="pri" id="gps">Mulai navigasi</button><button id="follow">Pusatkan</button></div>
  </div></div>
 <div id="panel"><div class="card" id="hint" hidden></div><div id="drop">Buka menu ☰ lalu pilih <b>Buka file</b> (.gpx, .kml, .kmz).</div><div id="note"></div>
@@ -780,13 +805,16 @@ main{flex:1;min-height:0;max-width:none;margin:0;padding:0;gap:0;display:flex;fl
     <section class="card" id="polycard"><h2>Area (poligon)</h2><div class="scroll"><table id="polys"></table></div></section>
     <section class="card"><h2>Semua data di dalam file</h2><div id="meta"></div></section>
   </div>
-</div></main></div>
+</div><div id="pLib" class="page"><h2>Jalur Tersimpan</h2><div id="libList" style="display:grid;gap:10px"></div></div>
+<div id="pSet" class="page"><h2>Pengaturan</h2></div>
+</main><nav><button data-t="track" class="on">Track</button><button data-t="analysis">Analisis</button><button data-t="lib">Jalur Saya</button><button data-t="set">Pengaturan</button></nav></div>
 <aside id="side" aria-label="Menu">
 <button id="close">Tutup menu</button>
 <h2>File</h2><input type="file" id="file" accept=".gpx,.kml,.kmz,.xml,.petaoffline" multiple hidden>
 <button class="pri" id="open">Buka file</button><button id="demo">Coba contoh</button>
 <select id="track" aria-label="Pilih jalur" hidden></select>
-<h2>Tampilan</h2><label class="chk"><input type="checkbox" id="dark"> Mode gelap</label>
+<button id="goLib">Jalur Tersimpan</button><button id="goSet">Pengaturan</button>
+<h2 id="cut">Tampilan</h2><label class="chk"><input type="checkbox" id="glass"> Tema liquid glass</label><label>Mode peta<select id="net"><option value="auto">Otomatis</option><option value="on">Online</option><option value="off">Offline (paket)</option></select></label><label class="chk"><input type="checkbox" id="dark"> Mode gelap</label>
 <label>Jenis peta<select id="base"><option>Default</option><option>Topografi</option><option>Satelit</option></select></label>
 <h2>Alarm keluar jalur</h2>
 <label>Batas jarak dari jalur<select id="thr"><option value="20">20 m</option><option value="30" selected>30 m</option><option value="50">50 m</option><option value="100">100 m</option></select></label>
@@ -1004,6 +1032,7 @@ $('base').onchange=e=>{map.removeLayer(bases[base]);base=e.target.value;bases[ba
 map.zoomControl.setPosition('topright');new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
 map.on('zoomend',()=>{map.getPane('label').style.display=map.getZoom()>=12?'':'none'});
 function note(){
+  if(!map.hasLayer(bases[base])){$('note').textContent='Peta online.';return}
   const t=!pack?'Belum ada paket peta. Buka file jalur lalu tekan "Unduh peta offline", atau buka paket yang sudah disimpan.'
     :base==='Default'&&!pack.osm.length?'Data jalan belum ada di paket ini.'
     :base==='Satelit'?'Citra Sentinel-2 (tahun 2016, ketajaman sekitar 10 m per piksel).'
@@ -1274,12 +1303,12 @@ $('csv').onclick=()=>{
 };
 
 /* ---------- Masukan ---------- */
-async function load(files){
+async function load(files,keepIt=true){
   const packs=files.filter(f=>/\.petaoffline$/i.test(f.name));
   for(const f of packs){try{await usePack(JSON.parse(await f.text()))}catch(e){alert(f.name+': '+e.message)}}
   files=files.filter(f=>!packs.includes(f));if(!files.length)return;
   const out={lines:[],points:[],polys:[],meta:[]},errors=[];
-  for(const f of files){try{parseText(/\.kmz$/i.test(f.name)?await unzipKML(await f.arrayBuffer()):await f.text(),f.name,out)}catch(e){errors.push(`${f.name}: ${e.message}`)}}
+  for(const f of files){try{const text=/\.kmz$/i.test(f.name)?await unzipKML(await f.arrayBuffer()):await f.text();parseText(text,f.name,out);if(keepIt)await addLib(f.name.replace(/\.kmz$/i,'.kml'),text)}catch(e){errors.push(`${f.name}: ${e.message}`)}}
   out.lines=out.lines.filter(l=>(l.segs=l.segs.filter(s=>s.length)).reduce((n,s)=>n+s.length,0)>1);
   if(out.lines.length||out.points.length||out.polys.length){data=out;render()}else if(!errors.length)errors.push('File tidak berisi jalur, titik, atau area.');
   if(errors.length)alert(errors.join('\n'));
@@ -1292,7 +1321,7 @@ addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('o
 $('demo').onclick=()=>{
   const t0=Date.parse('2026-01-01T00:00:00Z');let s='';
   for(let i=0;i<=400;i++){const a=i/400*Math.PI*2,lat=-7.54+.011*Math.sin(a)+.001*Math.sin(5*a),lon=110.446+.012*Math.cos(a),ele=1200+220*Math.sin(a)+40*Math.sin(4*a);s+=`<trkpt lat="${lat.toFixed(6)}" lon="${lon.toFixed(6)}"><ele>${ele.toFixed(1)}</ele><time>${new Date(t0+i*14000).toISOString()}</time></trkpt>`}
-  load([new File([`<gpx version="1.1" creator="contoh"><metadata><name>Contoh (data buatan)</name></metadata><wpt lat="-7.529" lon="110.446"><ele>1420</ele><name>Pos contoh</name></wpt><trk><name>Lintasan contoh (data buatan)</name><trkseg>${s}</trkseg></trk></gpx>`],'contoh.gpx')]);
+  load([new File([`<gpx version="1.1" creator="contoh"><metadata><name>Contoh (data buatan)</name></metadata><wpt lat="-7.529" lon="110.446"><ele>1420</ele><name>Pos contoh</name></wpt><trk><name>Lintasan contoh (data buatan)</name><trkseg>${s}</trkseg></trk></gpx>`],'contoh.gpx')],false);
 };
 
 restorePack();
@@ -1344,16 +1373,18 @@ $('test').onclick=()=>{unlock();side(false);alarm('Ini hanya uji alarm.')};
 function move(to){cancelAnimationFrame(anim);const from=me.getLatLng(),t0=performance.now();
   const step=t=>{const u=Math.min(1,(t-t0)/900),ll=[from.lat+(to.lat-from.lat)*u,from.lng+(to.lon-from.lng)*u];me.setLatLng(ll);ring.setLatLng(ll);if(u<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
 function onFix(g){
-  const c=g.coords,raw={lat:c.latitude,lon:c.longitude,acc:c.accuracy,speed:c.speed,heading:c.heading,t:g.timestamp};
+  const c=g.coords,raw={lat:c.latitude,lon:c.longitude,acc:c.accuracy,alt:c.altitude,speed:c.speed,heading:c.heading,t:g.timestamp};
   $('hAcc').textContent='±'+num(c.accuracy)+' m';
   if(c.accuracy>60&&me){offSince=null;return say('Sinyal GPS lemah, posisi ditahan.')}
   const p=filt(raw);if(!p)return;
+  record(raw,p);
   if(!me){ring=L.circle(p,{radius:c.accuracy,weight:1,color:'#1673e6',interactive:false}).addTo(map);me=L.circleMarker(p,{radius:9,color:'#fff',weight:3,fillColor:'#1673e6',fillOpacity:1}).addTo(map);map.setView(p,16)}
   else{move(p);if(follow)map.panTo(p)}
   ring.setRadius(c.accuracy);back.setLatLngs([]);
   if(!cur)return say('Lokasi aktif. Buka file jalur agar alarm bekerja.');
   if(navLine!==cur){navLine=cur;prog=offSince=null}
   const n=nearest(p,cur.pts,prog);if(!n||c.accuracy>60)return;
+  slope(n,+$('thr').value+20);
   $('hOff').textContent=num(n.off)+' m';
   const limit=+$('thr').value+Math.min(20,c.accuracy/2),now=Date.now();
   if(n.off<=limit){prog=n.d;$('hLeft').textContent=km(cur.total-n.d);if(n.off<limit*.8||offSince==null){offSince=null;mute=0;stopAlarm();say('Di jalur.')}return}
@@ -1363,13 +1394,13 @@ function onFix(g){
   // lebih cepat bila sudah sangat jauh
   if(now>mute&&(sec>=wait||(n.off>Math.max(150,limit*3)&&sec>=15)))alarm('Kembali ke jalur: '+dir+'.');
 }
-function stopNav(){navigator.geolocation.clearWatch(watch);watch=null;cancelAnimationFrame(anim);me?.remove();ring?.remove();back?.remove();me=ring=null;offSince=null;stopAlarm();lock?.release();$('gps').textContent='Mulai navigasi';say('Navigasi berhenti.')}
+function stopNav(){navigator.geolocation.clearWatch(watch);watch=null;cancelAnimationFrame(anim);me?.remove();ring?.remove();back?.remove();me=ring=null;offSince=null;stopAlarm();lock?.release();saveRec();$('gps').textContent='Mulai navigasi';say('Navigasi berhenti.')}
 $('gps').onclick=()=>{
   if(watch!=null)return stopNav();
   if(!navigator.geolocation)return say('Perangkat ini tidak menyediakan lokasi.');
   unlock();wake();filt=gpsFilter();follow=true;prog=null;mute=0;back=L.polyline([],{color:'#c0232c',weight:3,dashArray:'6 6'}).addTo(map);
   $('gps').textContent='Hentikan';say('Mencari GPS… biarkan layar menyala.');
-  watch=navigator.geolocation.watchPosition(onFix,e=>{if(e.code===1){stopNav();say('Izin lokasi ditolak. Aktifkan di Pengaturan.')}else say('Menunggu sinyal GPS…')},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
+  newSeg=true;watch=navigator.geolocation.watchPosition(onFix,e=>{if(e.code===1){stopNav();say('Izin lokasi ditolak. Aktifkan di Pengaturan.')}else say('Menunggu sinyal GPS…')},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
 };
 $('follow').onclick=()=>{follow=true;if(me)map.setView(me.getLatLng(),Math.max(16,map.getZoom()));else if(cur)map.fitBounds(cur.pts.map(p=>[p.lat,p.lon]))};
 map.on('dragstart',()=>follow=false);
@@ -1378,13 +1409,76 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&watch!=nu
 const side=o=>$('side').classList.toggle('open',o);
 $('menu').onclick=()=>side(true);$('close').onclick=()=>side(false);
 ['open','demo','openpack','test'].forEach(i=>$(i).addEventListener('click',()=>side(false)));
-function mode(an){$('app').className=an?'analysis':'track';$('mAn').classList.toggle('on',an);$('mTrack').classList.toggle('on',!an);setTimeout(()=>{map.invalidateSize();drawMain();drawKms()},60)}
-$('mTrack').onclick=()=>mode(false);$('mAn').onclick=()=>mode(true);
+function mode(an){tab(an?'analysis':'track')}
+function oldMode(an){$('app').className=an?'analysis':'track';$('mAn').classList.toggle('on',an);$('mTrack').classList.toggle('on',!an);setTimeout(()=>{map.invalidateSize();drawMain();drawKms()},60)}
+
 function theme(d){document.documentElement.classList.toggle('dark',d);$('dark').checked=d;document.querySelector('meta[name=theme-color]').content=d?'#16262c':'#ffffff';drawMain();drawKms()}
 $('dark').onchange=e=>{store.set('theme',e.target.checked?'dark':'light');theme(e.target.checked)};
 theme(store.get('theme')?store.get('theme')==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
 $('hook').value=store.get('hook');$('hook').onchange=e=>store.set('hook',e.target.value.trim());
 for(const i of['thr','delay']){$(i).value=store.get(i)||$(i).value;$(i).onchange=e=>store.set(i,e.target.value)}
+
+/* --- tab & pengaturan --- */
+{const box=$('pSet');let el=$('cut');while(el){const n=el.nextElementSibling;if(el.id!=='csv')box.append(el);el=n}}
+function tab(t){$('app').className=t;side(false);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='lib')showLib();setTimeout(()=>{map.invalidateSize();drawMain();drawKms()},60)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+$('goLib').onclick=()=>tab('lib');$('goSet').onclick=()=>tab('set');
+for(const i of['demo','openpack','test'])$(i).addEventListener('click',()=>tab('track'));
+function glass(on){document.documentElement.classList.toggle('glass',on);$('glass').checked=on}
+$('glass').onchange=e=>{store.set('glass',e.target.checked?'1':'0');glass(e.target.checked)};glass(store.get('glass')!=='0');
+/* --- peta online/offline --- */
+const tile=(u,a,z)=>L.tileLayer(u,{attribution:a,maxNativeZoom:z,maxZoom:18});
+const online={Default:tile('https://tile.openstreetmap.org/{z}/{x}/{y}.png','© OpenStreetMap contributors',19),Topografi:tile('https://tile.opentopomap.org/{z}/{x}/{y}.png','© OpenStreetMap, SRTM | OpenTopoMap (CC-BY-SA)',17),Satelit:tile(SAT_URL,'Sentinel-2 cloudless by EOX (Copernicus 2016 & 2017)',14)};
+function netMap(){const v=$('net').value,on=v==='on'||v==='auto'&&navigator.onLine;
+  [...Object.values(bases),...Object.values(online),labels].forEach(l=>map.removeLayer(l));
+  (on?online:bases)[base].addTo(map);if(!on)labels.addTo(map);
+  if(on)$('note').textContent='Peta online.';else note()}
+$('net').value=store.get('net')||'auto';$('net').onchange=e=>{store.set('net',e.target.value);netMap()};
+$('base').onchange=e=>{[...Object.values(bases),...Object.values(online)].forEach(l=>map.removeLayer(l));base=e.target.value;netMap()};
+addEventListener('online',netMap);addEventListener('offline',netMap);netMap();
+/* --- penyimpanan --- */
+async function idb(key,val){const d=await db();return new Promise((ok,no)=>{const t=d.transaction('p',val===undefined?'readonly':'readwrite'),st=t.objectStore('p'),r=val===undefined?st.get(key):st.put(val,key);t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
+function summary(text,file){const out={lines:[],points:[],polys:[],meta:[]};parseText(text,file,out);
+  let dist_=0,up=0,down=0,rise=0,run=0,max=0,lo=Infinity,hi=-Infinity,name='';
+  for(const l of out.lines){if(l.segs.flat().length<2)continue;const a=analyze(l,30,3,false);name||=l.name;dist_+=a.total;if(!a.hasEle)continue;
+    let q;for(const p of a.pts){lo=Math.min(lo,p.ele);hi=Math.max(hi,p.ele);if(!q||q.seg!==p.seg){q=p;continue}const dx=p.d-q.d;if(dx<50)continue;const dy=p.ele-q.ele,g=dy/dx*100;
+      if(dy>0){up+=dy;rise+=dy;run+=dx}else down-=dy;max=Math.max(max,Math.abs(g));q=p}}
+  const has=isFinite(hi);return{name,dist:dist_,up:has?up:null,down:has?down:null,lo:has?lo:null,hi:has?hi:null,avg:run?rise/run*100:null,max:has?max:null,time:(dist_/5000+up/600)*3600}}
+let libCache;
+const getLib=async()=>libCache||=await idb('lib').then(x=>x||[]);
+const putLib=async l=>{libCache=l;await idb('lib',l)};
+async function addLib(file,text){try{const l=await getLib();if(l.some(x=>x.text===text))return;const st=summary(text,file);if(!st.dist)return;
+  await putLib([...l,{id:Date.now()+Math.random(),file,text,name:st.name||file,gunung:'',st}]);navigator.storage?.persist?.()}catch{alert(file+': gagal disimpan (penyimpanan penuh atau diblokir).')}}
+async function showLib(){let l;try{l=await getLib()}catch{return $('libList').textContent='Penyimpanan tidak bisa dibaca.'}
+  const pc=v=>v==null?'–':num(v,1)+'%';
+  $('libList').innerHTML=l.length?[...l].sort((a,b)=>(a.gunung||'~').localeCompare(b.gunung||'~')).map(x=>{const t=x.st,cells=[['Jarak',km(t.dist)],['Naik',m(t.up)],['Turun',m(t.down)],['Terendah',m(t.lo)],['Tertinggi',m(t.hi)],['Perkiraan waktu',dur(Math.round(t.time/60)*60)],['Rata-rata tanjakan',pc(t.avg)],['Paling curam',pc(t.max)]];
+    return`<div class="item" data-id="${x.id}"><div><small>${esc(x.gunung||'Tanpa nama gunung')}</small><br><b>${esc(x.name)}</b></div><div class="g">${cells.map(c=>`<div>${c[0]}<b>${c[1]}</b></div>`).join('')}</div><div class="a"><button class="pri" data-a="open">Buka</button><button data-a="edit">Ubah nama</button><button data-a="del">Hapus</button></div></div>`}).join(''):'Belum ada jalur. Buka file GPX/KML dari menu ☰, otomatis tersimpan di sini.'}
+$('libList').onclick=async e=>{const a=e.target.dataset.a;if(!a)return;const l=await getLib(),x=l.find(v=>v.id==e.target.closest('.item').dataset.id);
+  if(a==='open'){await load([new File([x.text],x.file)],false);tab('track');return}
+  if(a==='del'){if(!confirm('Hapus "'+x.name+'"?'))return;await putLib(l.filter(v=>v!==x))}
+  else{const g=prompt('Nama gunung',x.gunung);if(g===null)return;const n=prompt('Nama jalur',x.name);x.gunung=g.trim();x.name=n?.trim()||x.name;await putLib(l)}
+  showLib()};
+/* --- kemiringan & rekaman --- */
+function slope(n,limit){if(!cur.hasEle||n.off>limit){$('hGrade').textContent='–';return}
+  const at=d=>{const p=cur.pts;let i=p.findIndex(q=>q.d>=d);if(i<0)i=p.length-1;const b=p[i],a=p[Math.max(0,i-1)];return b.d===a.d?b.ele:a.ele+(b.ele-a.ele)*(d-a.d)/(b.d-a.d)};
+  const a=Math.max(0,n.d-40),b=Math.min(cur.total,n.d+40);$('hEle').textContent=m(at(n.d));$('eleSrc').textContent='elevasi jalur';
+  $('hGrade').textContent=b>a?num((at(b)-at(a))/(b-a)*100,0)+'%':'–'}
+let trk={segs:[],dist:0,ms:0},newSeg=true,dirty=0;const trail=L.polyline([],{color:'#f06a00',weight:4}).addTo(map);
+const saveRec=()=>idb('rec',trk).catch(()=>say('Rekaman gagal disimpan ke perangkat.'));
+function showRec(){const n=trk.segs.flat().length;trail.setLatLngs(trk.segs.map(g=>g.map(p=>[p.lat,p.lon])));$('rec').hidden=n<2;$('hRec').textContent=n?km(trk.dist):'–';$('hTime').textContent=n?dur(trk.ms/1000):'terekam'}
+function record(raw,p){$('hEle').textContent=m(raw.alt);$('eleSrc').textContent='elevasi GPS';
+  if(raw.acc>40)return;const q={lat:p.lat,lon:p.lon,ele:raw.alt,t:raw.t};
+  if(newSeg||!trk.segs.length){trk.segs.push([q]);newSeg=false}else{const g=trk.segs.at(-1),last=g.at(-1),d=dist(last,q);if(d<5)return;trk.dist+=d;trk.ms+=q.t-last.t;g.push(q)}
+  showRec();if(++dirty%5===0)saveRec()}
+const pt=p=>p.ele!=null&&isFinite(p.ele);
+const gpx=()=>`<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Jalurku" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Rekaman ${new Date(trk.segs[0][0].t).toISOString().slice(0,10)}</name>${trk.segs.map(g=>'<trkseg>'+g.map(p=>`<trkpt lat="${p.lat.toFixed(6)}" lon="${p.lon.toFixed(6)}">${pt(p)?`<ele>${p.ele.toFixed(1)}</ele>`:''}<time>${new Date(p.t).toISOString()}</time></trkpt>`).join('')+'</trkseg>').join('')}</trk></gpx>`;
+const kml=()=>`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>Rekaman Jalurku</name><MultiGeometry>${trk.segs.filter(g=>g.length>1).map(g=>'<LineString><coordinates>'+g.map(p=>`${p.lon.toFixed(6)},${p.lat.toFixed(6)}${pt(p)?','+p.ele.toFixed(1):''}`).join(' ')+'</coordinates></LineString>').join('')}</MultiGeometry></Placemark></Document></kml>`;
+const out=(x,text,type)=>saveFile(new File([text],`rekaman-${new Date(trk.segs[0][0].t).toISOString().slice(0,10)}.${x}`,{type}));
+$('xGpx').onclick=()=>out('gpx',gpx(),'application/gpx+xml');
+$('xKml').onclick=()=>out('kml',kml(),'application/vnd.google-earth.kml+xml');
+$('xSave').onclick=async()=>{await addLib(`rekaman-${Date.now()}.gpx`,gpx());tab('lib')};
+$('xDel').onclick=()=>{if(!confirm('Hapus rekaman perjalanan ini?'))return;trk={segs:[],dist:0,ms:0};newSeg=true;showRec();saveRec()};
+idb('rec').then(r=>{if(r){trk=r;showRec()}}).catch(()=>{});
 </script>
 </body>
 </html>
